@@ -23,7 +23,7 @@ from ..constants import (
     resolve_os,
     resolve_plan,
 )
-from ..errors import DeployError, GPCloudError
+from ..errors import DeployError, TitanCloudError
 from ..utils import code_block, format_mb, truncate
 from .common import BaseView, disable_items
 
@@ -158,7 +158,7 @@ async def run_deploy_flow(
             emoji="💥",
         )
         return
-    except GPCloudError as exc:
+    except TitanCloudError as exc:
         await interaction.edit_original_response(
             embed=bot.embeds.error("Deployment failed", str(exc))
         )

@@ -1,4 +1,4 @@
-"""GP Cloud — privileged LXC VPS deployment bot."""
+"""Titancloud — privileged LXC VPS deployment bot."""
 
 from .constants import VERSION
 

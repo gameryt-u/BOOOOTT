@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gpcloud.lxc import LXCInfo, parse_lxc_info, strip_ansi
+from titancloud.lxc import LXCInfo, parse_lxc_info, strip_ansi
 
 SAMPLE_INFO = """\
 Name:           vps-abc123

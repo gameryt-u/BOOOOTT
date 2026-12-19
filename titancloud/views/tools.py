@@ -14,7 +14,7 @@ from typing import Any
 import discord
 
 from ..checks import is_admin
-from ..errors import GPCloudError
+from ..errors import TitanCloudError
 from ..utils import code_block, discord_timestamp, format_bytes, truncate
 from .common import BaseView, ConfirmView
 
@@ -58,7 +58,7 @@ async def _show_tools_hub(
     admin_flag = is_admin(interaction, bot.settings)
     try:
         bot.instances.ensure_access(fresh, interaction.user.id, admin_flag)
-    except GPCloudError as exc:
+    except TitanCloudError as exc:
         embed = bot.embeds.error("Access denied", str(exc))
         if interaction.response.is_done():
             await interaction.edit_original_response(embed=embed, view=None)
@@ -188,7 +188,7 @@ class ForwardModal(discord.ui.Modal, title="Add port forward"):
                 protocol=protocol,
                 is_admin=admin_flag,
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Could not add port forward", str(exc)), ephemeral=True
             )
@@ -305,7 +305,7 @@ async def build_forwards_panel(
             forward, warnings = await bot.instances.remove_forward(
                 fresh, port, interaction.user, is_admin=admin_flag
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Could not remove port forward", str(exc)), ephemeral=True
             )
@@ -388,7 +388,7 @@ class SnapshotModal(discord.ui.Modal, title="Create snapshot"):
                 comment=str(self.comment.value or "").strip() or None,
                 is_admin=admin_flag,
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Snapshot failed", str(exc)), ephemeral=True
             )
@@ -427,7 +427,7 @@ async def build_snapshots_panel(
         snapshots = await bot.instances.snapshots(
             instance, requester_id=requester_id, is_admin=is_admin_flag
         )
-    except GPCloudError as exc:
+    except TitanCloudError as exc:
         snapshots = []
         load_error = str(exc)
     embed = bot.embeds.snapshot_list(instance, snapshots)
@@ -518,7 +518,7 @@ async def build_snapshots_panel(
             updated, warnings = await bot.instances.restore_snapshot(
                 fresh, snap_name, interaction.user, is_admin=admin_flag
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.edit_original_response(
                 embed=bot.embeds.error("Snapshot restore failed", truncate(str(exc), 1000)),
                 view=None,
@@ -582,7 +582,7 @@ async def build_snapshots_panel(
             removed = await bot.instances.delete_snapshot(
                 fresh, snap_name, interaction.user, is_admin=admin_flag
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.edit_original_response(
                 embed=bot.embeds.error("Could not delete snapshot", truncate(str(exc), 1000)),
                 view=None,
@@ -681,7 +681,7 @@ async def build_backups_panel(
         admin_flag = is_admin(interaction, settings)
         try:
             backup = await bot.instances.backup(fresh, interaction.user, is_admin=admin_flag)
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Backup failed", str(exc)), ephemeral=True
             )
@@ -743,7 +743,7 @@ async def build_usage_panel(
             instance, hours=hours, requester_id=requester_id, is_admin=is_admin_flag
         )
         embed = bot.embeds.usage_history(instance, summary)
-    except GPCloudError as exc:
+    except TitanCloudError as exc:
         embed = bot.embeds.error("Usage unavailable", str(exc))
     view = BaseView(requester_id, timeout=600, allow_admin=True, settings=settings)
     for span in (1, 6, 24, 72):
@@ -844,7 +844,7 @@ async def build_shares_panel(
             await bot.instances.share_add(
                 fresh, target, interaction.user, is_admin=admin_flag
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Could not share instance", str(exc)), ephemeral=True
             )
@@ -901,7 +901,7 @@ async def build_shares_panel(
             await bot.instances.share_remove(
                 fresh, discord.Object(id=target_id), interaction.user, is_admin=admin_flag
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Could not revoke access", str(exc)), ephemeral=True
             )
@@ -955,7 +955,7 @@ class CloneModal(discord.ui.Modal, title="Clone instance"):
         admin_flag = is_admin(interaction, settings)
         try:
             bot.instances.ensure_owner(fresh, interaction.user.id, admin_flag)
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.edit_original_response(
                 embed=bot.embeds.error("Owner only", str(exc))
             )
@@ -975,7 +975,7 @@ class CloneModal(discord.ui.Modal, title="Clone instance"):
                 interaction.user,
                 is_admin=admin_flag,
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.edit_original_response(
                 embed=bot.embeds.error("Clone failed", truncate(str(exc), 1500))
             )
@@ -1061,7 +1061,7 @@ class ScheduleModal(discord.ui.Modal, title="Backup schedule"):
             updated = await bot.instances.set_backup_schedule(
                 fresh, hours, keep, interaction.user, is_admin=admin_flag
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Could not update schedule", str(exc)), ephemeral=True
             )
@@ -1127,7 +1127,7 @@ def build_tools_view(
         try:
             bot.instances.ensure_access(fresh, interaction.user.id, admin_flag)
             embed, panel_view = await factory(fresh, interaction.user.id, admin_flag)
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Tool unavailable", str(exc)), ephemeral=True
             )
@@ -1226,7 +1226,7 @@ def build_tools_view(
             updated = await bot.instances.set_auto_restart(
                 fresh, enable, interaction.user, is_admin=admin_flag
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Could not update auto-restart", str(exc)), ephemeral=True
             )
@@ -1269,7 +1269,7 @@ def build_tools_view(
             return
         try:
             bot.instances.ensure_owner(fresh, interaction.user.id, is_admin(interaction, settings))
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.response.send_message(
                 embed=bot.embeds.error("Owner only", str(exc)), ephemeral=True
             )
@@ -1308,7 +1308,7 @@ def build_tools_view(
             return
         try:
             bot.instances.ensure_owner(fresh, interaction.user.id, is_admin(interaction, settings))
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.response.send_message(
                 embed=bot.embeds.error("Owner only", str(exc)), ephemeral=True
             )

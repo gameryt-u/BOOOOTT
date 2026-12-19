@@ -46,7 +46,7 @@ def ensure_superuser(interaction: discord.Interaction, settings: Settings) -> No
 def ensure_not_blocked(db: Database, user_id: int) -> None:
     row = db.get_user(int(user_id))
     if row and int(row.get("banned") or 0) == 1:
-        raise BlockedError("This user is blocked from using GP Cloud instances.")
+        raise BlockedError("This user is blocked from using Titancloud instances.")
 
 
 class RateLimiter:

@@ -1,11 +1,11 @@
-"""Unit tests for pure helper functions in gpcloud.utils."""
+"""Unit tests for pure helper functions in titancloud.utils."""
 
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from gpcloud.constants import COLOR_SUCCESS
-from gpcloud.utils import (
+from titancloud.constants import COLOR_SUCCESS
+from titancloud.utils import (
     CommandResult,
     chunked,
     clamp,

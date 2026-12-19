@@ -11,12 +11,12 @@ from discord import app_commands
 from discord.ext import commands
 
 from ..checks import is_admin
-from ..errors import GPCloudError
+from ..errors import TitanCloudError
 from ..services import effective_limits
 from ..utils import code_block, format_bytes, format_mb, status_badge, truncate
 from ..views.common import ConfirmView
 from ..views.manage import build_logs_embed, build_stats_embed
-from ._shared import instance_id_ac, respond_gpcloud_error
+from ._shared import instance_id_ac, respond_titancloud_error
 
 log = logging.getLogger(__name__)
 
@@ -50,8 +50,8 @@ class User(commands.Cog):
         bot = self.bot
         try:
             instance, admin = self._resolve(interaction, container_id)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         await interaction.response.defer(ephemeral=True)
         await interaction.edit_original_response(
@@ -59,7 +59,7 @@ class User(commands.Cog):
         )
         try:
             updated, warnings = await action(instance, admin)
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.edit_original_response(
                 embed=bot.embeds.error(f"{label} failed", str(exc))
             )
@@ -108,8 +108,8 @@ class User(commands.Cog):
         bot = self.bot
         try:
             instance, admin = self._resolve(interaction, container_id)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         await interaction.response.defer(ephemeral=True)
         info_data: dict[str, Any] | None = None
@@ -144,8 +144,8 @@ class User(commands.Cog):
         bot = self.bot
         try:
             instance, _admin = self._resolve(interaction, container_id)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         embed = bot.embeds.ssh_credentials(
             instance, bot.instances.ssh_command(instance), instance.get("root_password")
@@ -259,15 +259,15 @@ class User(commands.Cog):
         bot = self.bot
         try:
             instance, admin = self._resolve(interaction, container_id)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         await interaction.response.defer(ephemeral=True)
         try:
             updated, password = await bot.instances.regen_password(
                 instance, interaction.user, is_admin=admin
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Password rotation failed", str(exc)), ephemeral=True
             )
@@ -287,13 +287,13 @@ class User(commands.Cog):
         bot = self.bot
         try:
             instance, admin = self._resolve(interaction, container_id)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         await interaction.response.defer(ephemeral=True)
         try:
             updated = await bot.instances.add_ssh_key(instance, key, interaction.user, is_admin=admin)
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Could not add SSH key", str(exc)), ephemeral=True
             )
@@ -315,15 +315,15 @@ class User(commands.Cog):
         bot = self.bot
         try:
             instance, admin = self._resolve(interaction, container_id)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         await interaction.response.defer(ephemeral=True)
         try:
             stats = await bot.instances.stats(
                 instance, requester_id=interaction.user.id, is_admin=admin
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Stats unavailable", str(exc)), ephemeral=True
             )
@@ -345,15 +345,15 @@ class User(commands.Cog):
         bot = self.bot
         try:
             instance, admin = self._resolve(interaction, container_id)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         await interaction.response.defer(ephemeral=True)
         try:
             text = await bot.instances.logs(
                 instance, lines=int(lines), requester_id=interaction.user.id, is_admin=admin
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Logs unavailable", str(exc)), ephemeral=True
             )
@@ -368,13 +368,13 @@ class User(commands.Cog):
         bot = self.bot
         try:
             instance, admin = self._resolve(interaction, container_id)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         await interaction.response.defer(ephemeral=True)
         try:
             session = await bot.instances.tmate(instance, interaction.user, is_admin=admin)
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("tmate unavailable", str(exc)), ephemeral=True
             )
@@ -399,8 +399,8 @@ class User(commands.Cog):
         bot = self.bot
         try:
             instance, admin = self._resolve(interaction, container_id)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         remaining = bot.limiter.retry_after(interaction.user.id, "backup", 8)
         if remaining > 0:
@@ -419,7 +419,7 @@ class User(commands.Cog):
         )
         try:
             backup = await bot.instances.backup(instance, interaction.user, is_admin=admin)
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.edit_original_response(
                 embed=bot.embeds.error("Backup failed", str(exc))
             )
@@ -444,8 +444,8 @@ class User(commands.Cog):
         bot = self.bot
         try:
             instance, admin = self._resolve(interaction, container_id)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         backups = bot.db.list_backups(str(instance["id"]))
         embed = bot.embeds.backup_list(instance, backups)
@@ -463,8 +463,8 @@ class User(commands.Cog):
         try:
             instance, admin = self._resolve(interaction, container_id)
             record = await bot.instances.resolve_backup(instance, backup)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Backup not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Backup not found")
             return
         confirm = bot.embeds.warn(
             "Confirm restore",
@@ -494,7 +494,7 @@ class User(commands.Cog):
             updated, restored, warnings = await bot.instances.restore(
                 instance, str(record["id"]), interaction.user, is_admin=admin
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.edit_original_response(
                 embed=bot.embeds.error("Restore failed", str(exc)), view=None
             )
@@ -517,15 +517,15 @@ class User(commands.Cog):
         bot = self.bot
         try:
             instance, admin = self._resolve(interaction, container_id)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         await interaction.response.defer(ephemeral=True)
         try:
             removed = await bot.instances.delete_backup(
                 instance, backup, interaction.user, is_admin=admin
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Could not delete backup", str(exc)), ephemeral=True
             )
@@ -553,8 +553,8 @@ class User(commands.Cog):
         bot = self.bot
         try:
             instance, admin = self._resolve(interaction, container_id)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         await interaction.response.defer(ephemeral=True)
         try:
@@ -564,7 +564,7 @@ class User(commands.Cog):
                 requester_id=interaction.user.id,
                 is_admin=admin,
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Usage unavailable", str(exc)), ephemeral=True
             )
@@ -583,15 +583,15 @@ class User(commands.Cog):
         bot = self.bot
         try:
             instance, admin = self._resolve(interaction, container_id)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         await interaction.response.defer(ephemeral=True)
         try:
             updated = await bot.instances.set_auto_restart(
                 instance, bool(enabled), interaction.user, is_admin=admin
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Could not update auto-restart", str(exc)), ephemeral=True
             )
@@ -636,8 +636,8 @@ class User(commands.Cog):
         try:
             instance, admin = self._resolve(interaction, container_id)
             bot.instances.ensure_owner(instance, interaction.user.id, admin)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Request failed")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Request failed")
             return
         await interaction.response.defer(ephemeral=True)
         keep_value = int(keep) if int(keep) > 0 else (
@@ -647,7 +647,7 @@ class User(commands.Cog):
             updated = await bot.instances.set_backup_schedule(
                 instance, int(every_hours), keep_value, interaction.user, is_admin=admin
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Could not update schedule", str(exc)), ephemeral=True
             )
@@ -684,8 +684,8 @@ class User(commands.Cog):
         try:
             instance, admin = self._resolve(interaction, container_id)
             bot.instances.ensure_owner(instance, interaction.user.id, admin)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Request failed")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Request failed")
             return
         await interaction.response.defer(ephemeral=True)
         display = instance.get("display_name") or instance.get("name")
@@ -700,7 +700,7 @@ class User(commands.Cog):
             updated, ssh_command, password, warnings = await bot.deployer.clone(
                 instance, name, interaction.user, is_admin=admin
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.edit_original_response(
                 embed=bot.embeds.error("Clone failed", truncate(str(exc), 1500))
             )
@@ -738,8 +738,8 @@ class User(commands.Cog):
             forwards = await bot.instances.list_forwards(
                 instance, requester_id=interaction.user.id, is_admin=admin
             )
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Port forwards unavailable")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Port forwards unavailable")
             return
         host = await bot.network.resolve_public_host()
         fresh = bot.db.get_instance(str(instance["id"])) or instance
@@ -779,8 +779,8 @@ class User(commands.Cog):
         bot = self.bot
         try:
             instance, admin = self._resolve(interaction, container_id)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         await interaction.response.defer(ephemeral=True)
         try:
@@ -793,7 +793,7 @@ class User(commands.Cog):
                 protocol=protocol,
                 is_admin=admin,
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Could not add port forward", str(exc)), ephemeral=True
             )
@@ -837,15 +837,15 @@ class User(commands.Cog):
         bot = self.bot
         try:
             instance, admin = self._resolve(interaction, container_id)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         await interaction.response.defer(ephemeral=True)
         try:
             forward, warnings = await bot.instances.remove_forward(
                 instance, int(public_port), interaction.user, is_admin=admin
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Could not remove port forward", str(exc)), ephemeral=True
             )
@@ -875,15 +875,15 @@ class User(commands.Cog):
         bot = self.bot
         try:
             instance, admin = self._resolve(interaction, container_id)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         await interaction.response.defer(ephemeral=True)
         try:
             snapshots = await bot.instances.snapshots(
                 instance, requester_id=interaction.user.id, is_admin=admin
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Snapshots unavailable", str(exc)), ephemeral=True
             )
@@ -901,8 +901,8 @@ class User(commands.Cog):
         bot = self.bot
         try:
             instance, admin = self._resolve(interaction, container_id)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         await interaction.response.defer(ephemeral=True)
         await interaction.edit_original_response(
@@ -915,7 +915,7 @@ class User(commands.Cog):
             snapshot = await bot.instances.create_snapshot(
                 instance, interaction.user, comment=comment, is_admin=admin
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.edit_original_response(
                 embed=bot.embeds.error("Snapshot failed", str(exc))
             )
@@ -946,8 +946,8 @@ class User(commands.Cog):
             snapshots = await bot.instances.snapshots(
                 instance, requester_id=interaction.user.id, is_admin=admin
             )
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Snapshots unavailable")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Snapshots unavailable")
             return
         match = next((s for s in snapshots if s.get("name") == snapshot), None)
         if match is None:
@@ -987,7 +987,7 @@ class User(commands.Cog):
             updated, warnings = await bot.instances.restore_snapshot(
                 instance, snapshot, interaction.user, is_admin=admin
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.edit_original_response(
                 embed=bot.embeds.error("Snapshot restore failed", truncate(str(exc), 1000)), view=None
             )
@@ -1016,8 +1016,8 @@ class User(commands.Cog):
             snapshots = await bot.instances.snapshots(
                 instance, requester_id=interaction.user.id, is_admin=admin
             )
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Snapshots unavailable")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Snapshots unavailable")
             return
         match = next((s for s in snapshots if s.get("name") == snapshot), None)
         if match is None:
@@ -1051,7 +1051,7 @@ class User(commands.Cog):
             removed = await bot.instances.delete_snapshot(
                 instance, snapshot, interaction.user, is_admin=admin
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.edit_original_response(
                 embed=bot.embeds.error("Could not delete snapshot", truncate(str(exc), 1000)), view=None
             )
@@ -1081,8 +1081,8 @@ class User(commands.Cog):
             shares = bot.instances.share_list(
                 instance, requester_id=interaction.user.id, is_admin=admin
             )
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Access list unavailable")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Access list unavailable")
             return
         await interaction.response.send_message(
             embed=bot.embeds.shares_list(instance, shares), ephemeral=True
@@ -1097,13 +1097,13 @@ class User(commands.Cog):
         bot = self.bot
         try:
             instance, admin = self._resolve(interaction, container_id)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         await interaction.response.defer(ephemeral=True)
         try:
             await bot.instances.share_add(instance, user, interaction.user, is_admin=admin)
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Could not share instance", str(exc)), ephemeral=True
             )
@@ -1135,13 +1135,13 @@ class User(commands.Cog):
         bot = self.bot
         try:
             instance, admin = self._resolve(interaction, container_id)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         await interaction.response.defer(ephemeral=True)
         try:
             await bot.instances.share_remove(instance, user, interaction.user, is_admin=admin)
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Could not revoke access", str(exc)), ephemeral=True
             )
@@ -1166,8 +1166,8 @@ class User(commands.Cog):
         bot = self.bot
         try:
             instance, admin = self._resolve(interaction, container_id)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         confirm = bot.embeds.warn(
             "Confirm deletion",
@@ -1196,7 +1196,7 @@ class User(commands.Cog):
             return
         try:
             await bot.instances.delete(instance, interaction.user, is_admin=admin)
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.edit_original_response(
                 embed=bot.embeds.error("Delete failed", truncate(str(exc), 1000)), view=None
             )

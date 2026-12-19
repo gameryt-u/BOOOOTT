@@ -1,4 +1,4 @@
-"""SQLite persistence layer for GP Cloud."""
+"""SQLite persistence layer for Titancloud."""
 
 from __future__ import annotations
 

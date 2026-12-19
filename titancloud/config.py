@@ -1,4 +1,4 @@
-"""Environment driven configuration for GP Cloud."""
+"""Environment driven configuration for Titancloud."""
 
 from __future__ import annotations
 
@@ -112,8 +112,8 @@ class Settings:
     # Storage / paths
     lxc_path: Path = Path("/var/lib/lxc")
     lxc_arch: str = "auto"
-    db_path: Path = Path("/var/lib/gpcloud/gpcloud.db")
-    backup_dir: Path = Path("/var/backups/gpcloud")
+    db_path: Path = Path("/var/lib/titancloud/titancloud.db")
+    backup_dir: Path = Path("/var/backups/titancloud")
     backup_keep: int = 3
     backup_max_age_days: int = 30
 
@@ -151,7 +151,7 @@ class Settings:
     allow_exec: bool = True
     provision_update: bool = False
     provision_timeout: int = 900
-    brand: str = "GP Cloud"
+    brand: str = "Titancloud"
     support_url: str = ""
     log_level: str = "INFO"
     log_dir: Path = Path("logs")
@@ -187,8 +187,8 @@ def load_settings(base_dir: Path | None = None) -> Settings:
         max_forwards_per_instance=_int("MAX_FORWARDS_PER_INSTANCE", 5, 0, 50),
         lxc_path=_abs_path(_env("LXC_PATH"), root, "/var/lib/lxc"),
         lxc_arch=_env("LXC_ARCH", "auto") or "auto",
-        db_path=_abs_path(_env("DB_PATH"), root, "/var/lib/gpcloud/gpcloud.db"),
-        backup_dir=_abs_path(_env("BACKUP_DIR"), root, "/var/backups/gpcloud"),
+        db_path=_abs_path(_env("DB_PATH"), root, "/var/lib/titancloud/titancloud.db"),
+        backup_dir=_abs_path(_env("BACKUP_DIR"), root, "/var/backups/titancloud"),
         backup_keep=_int("BACKUP_KEEP", 3, 1, 20),
         backup_max_age_days=_int("BACKUP_MAX_AGE_DAYS", 30, 0, 3650),
         max_instances_per_user=_int("MAX_INSTANCES_PER_USER", 2, 1, 100),
@@ -220,7 +220,7 @@ def load_settings(base_dir: Path | None = None) -> Settings:
         allow_exec=_bool("ALLOW_EXEC", True),
         provision_update=_bool("PROVISION_UPDATE", False),
         provision_timeout=_int("PROVISION_TIMEOUT", 900, 120, 7200),
-        brand=_env("BRAND_NAME", "GP Cloud") or "GP Cloud",
+        brand=_env("BRAND_NAME", "Titancloud") or "Titancloud",
         support_url=_env("SUPPORT_URL"),
         log_level=_env("LOG_LEVEL", "INFO").upper() or "INFO",
         log_dir=_abs_path(_env("LOG_DIR"), root, "logs"),

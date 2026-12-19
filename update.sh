@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  GP Cloud updater — sync code, refresh Python dependencies, restart service.
+#  Titancloud updater — sync code, refresh Python dependencies, restart service.
 #  Usage: sudo bash update.sh            (run from the new checkout)
-#         sudo APP_DIR=/opt/gpcloud bash update.sh
+#         sudo APP_DIR=/opt/titancloud bash update.sh
 # =============================================================================
 set -Eeuo pipefail
 
-APP_DIR="${APP_DIR:-/opt/gpcloud}"
-SERVICE_NAME="gpcloud"
+APP_DIR="${APP_DIR:-/opt/titancloud}"
+SERVICE_NAME="titancloud"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
 
 C_RESET='\033[0m'; C_GREEN='\033[0;32m'; C_YELLOW='\033[1;33m'; C_RED='\033[0;31m'; C_BLUE='\033[0;36m'
-info() { echo -e "${C_BLUE}[gpcloud]${C_RESET} $*"; }
+info() { echo -e "${C_BLUE}[titancloud]${C_RESET} $*"; }
 ok()   { echo -e "${C_GREEN}  ✔${C_RESET} $*"; }
 warn() { echo -e "${C_YELLOW}  ▲${C_RESET} $*"; }
 fail() { echo -e "${C_RED}  ✖ $*${C_RESET}" >&2; exit 1; }
@@ -22,21 +22,21 @@ fail() { echo -e "${C_RED}  ✖ $*${C_RESET}" >&2; exit 1; }
 
 info "Backing up configuration and database…"
 STAMP="$(date +%Y%m%d-%H%M%S)"
-mkdir -p /var/backups/gpcloud
-if [[ -f /var/lib/gpcloud/gpcloud.db ]]; then
+mkdir -p /var/backups/titancloud
+if [[ -f /var/lib/titancloud/titancloud.db ]]; then
   python3 - <<PY
 import sqlite3
-src = sqlite3.connect("/var/lib/gpcloud/gpcloud.db")
-dst = sqlite3.connect("/var/backups/gpcloud/gpcloud-db-${STAMP}.db")
+src = sqlite3.connect("/var/lib/titancloud/titancloud.db")
+dst = sqlite3.connect("/var/backups/titancloud/titancloud-db-${STAMP}.db")
 with dst:
     src.backup(dst)
 src.close(); dst.close()
 PY
-  ok "Database snapshot: /var/backups/gpcloud/gpcloud-db-${STAMP}.db"
+  ok "Database snapshot: /var/backups/titancloud/titancloud-db-${STAMP}.db"
 fi
 if [[ -f "${APP_DIR}/.env" ]]; then
-  cp "${APP_DIR}/.env" "/var/backups/gpcloud/gpcloud-env-${STAMP}.bak"
-  chmod 600 "/var/backups/gpcloud/gpcloud-env-${STAMP}.bak"
+  cp "${APP_DIR}/.env" "/var/backups/titancloud/titancloud-env-${STAMP}.bak"
+  chmod 600 "/var/backups/titancloud/titancloud-env-${STAMP}.bak"
 fi
 
 if [[ "${SCRIPT_DIR}" != "${APP_DIR}" ]]; then
@@ -78,4 +78,4 @@ else
 fi
 
 echo
-echo -e "${C_GREEN}GP Cloud updated.${C_RESET} Database snapshot and .env backup are in /var/backups/gpcloud/."
+echo -e "${C_GREEN}Titancloud updated.${C_RESET} Database snapshot and .env backup are in /var/backups/titancloud/."

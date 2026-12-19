@@ -1,4 +1,4 @@
-"""Discord UI views for GP Cloud."""
+"""Discord UI views for Titancloud."""
 
 from .common import BaseView, ConfirmView, PaginatorView, disable_items
 

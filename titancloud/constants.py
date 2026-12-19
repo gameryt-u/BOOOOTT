@@ -1,4 +1,4 @@
-"""Static catalogs and presentation constants used across GP Cloud."""
+"""Static catalogs and presentation constants used across Titancloud."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ import platform
 from dataclasses import dataclass
 from typing import Final
 
-VERSION: Final = "2.1.0"
-BRAND: Final = "GP Cloud"
+VERSION: Final = "2.2.0"
+BRAND: Final = "Titancloud"
 TAGLINE: Final = "Privileged LXC Virtual Private Servers"
 CONTAINER_PREFIX: Final = "vps-"
 DEFAULT_PREFIX_LENGTH: Final = 6

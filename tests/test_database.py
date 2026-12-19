@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from gpcloud.database import Database
+from titancloud.database import Database
 
 
 @pytest.fixture()
 def db(tmp_path):
-    database = Database(tmp_path / "gpcloud.db")
+    database = Database(tmp_path / "titancloud.db")
     try:
         yield database
     finally:

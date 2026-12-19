@@ -314,7 +314,7 @@ class Embeds:
 
     def credentials_dm(self, instance: dict[str, Any], ssh_command: str, password: str | None, expires: str | None = None) -> discord.Embed:
         embed = self.base(
-            "🎉 Your GP Cloud server is ready!",
+            "🎉 Your Titancloud server is ready!",
             f"> A new **{_os_label(instance)}** instance has been deployed for you.\n"
             f"> Instance **{instance.get('display_name') or instance.get('name')}** (`{instance.get('id')}`)",
             color=COLOR_SUCCESS,
@@ -561,7 +561,7 @@ class Embeds:
                 description += f"\n> 🔗 Support: {self.settings.support_url}"
             color = COLOR_INFO
         else:
-            title = "📖 GP Cloud Help"
+            title = "📖 Titancloud Help"
             description = (
                 f"> **{brand}** deploys privileged LXC virtual servers from Discord.\n"
                 "> Select a category below to browse commands and catalogs."

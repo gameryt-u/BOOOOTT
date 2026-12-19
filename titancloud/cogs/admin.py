@@ -27,7 +27,7 @@ from ..constants import (
     resolve_os,
     resolve_plan,
 )
-from ..errors import GPCloudError
+from ..errors import TitanCloudError
 from ..services import effective_limits
 from ..utils import (
     code_block,
@@ -42,7 +42,7 @@ from ..views.deploy import run_deploy_flow, send_deploy_wizard
 from ._shared import (
     instance_id_ac,
     respond_error,
-    respond_gpcloud_error,
+    respond_titancloud_error,
     send_paginator,
 )
 
@@ -103,8 +103,8 @@ class Admin(commands.Cog):
         bot = self.bot
         try:
             ensure_admin(interaction, bot.settings)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Admins only")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Admins only")
             return
 
         if wizard or not os:
@@ -175,13 +175,13 @@ class Admin(commands.Cog):
         bot = self.bot
         try:
             ensure_admin(interaction, bot.settings)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Admins only")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Admins only")
             return
         try:
             instance = bot.instances.resolve(container_id, is_admin=True)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         if instance.get("status") == "deploying":
             await respond_error(
@@ -247,7 +247,7 @@ class Admin(commands.Cog):
             updated, ssh_command, password, warnings = await bot.instances.reinstall(
                 instance, image, interaction.user, progress=on_progress
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.edit_original_response(
                 embed=bot.embeds.error("Reinstall failed", truncate(str(exc), 1500)), view=None
             )
@@ -287,13 +287,13 @@ class Admin(commands.Cog):
         bot = self.bot
         try:
             ensure_admin(interaction, bot.settings)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Admins only")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Admins only")
             return
         try:
             instance = bot.instances.resolve(container_id, is_admin=True)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         confirm = bot.embeds.warn(
             "Confirm deletion",
@@ -317,7 +317,7 @@ class Admin(commands.Cog):
             return
         try:
             await bot.instances.delete(instance, interaction.user, is_admin=True)
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.edit_original_response(
                 embed=bot.embeds.error("Delete failed", truncate(str(exc), 1000)), view=None
             )
@@ -340,13 +340,13 @@ class Admin(commands.Cog):
         bot = self.bot
         try:
             ensure_admin(interaction, bot.settings)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Admins only")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Admins only")
             return
         try:
             instance = bot.instances.resolve(container_id, is_admin=True)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         if getattr(user, "bot", False):
             await respond_error(interaction, bot, "Invalid recipient", "Bots cannot own instances.")
@@ -391,13 +391,13 @@ class Admin(commands.Cog):
         bot = self.bot
         try:
             ensure_admin(interaction, bot.settings)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Admins only")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Admins only")
             return
         try:
             instance = bot.instances.resolve(container_id, is_admin=True)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         if days < 0 or days > 3650:
             await respond_error(
@@ -429,20 +429,20 @@ class Admin(commands.Cog):
         bot = self.bot
         try:
             ensure_admin(interaction, bot.settings)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Admins only")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Admins only")
             return
         try:
             instance = bot.instances.resolve(container_id, is_admin=True)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         await interaction.response.defer(ephemeral=True)
         try:
             updated, warnings = await bot.instances.update_limits(
                 instance, int(cpu), int(ram_mb), interaction.user
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Could not update limits", str(exc)), ephemeral=True
             )
@@ -467,20 +467,20 @@ class Admin(commands.Cog):
         bot = self.bot
         try:
             ensure_admin(interaction, bot.settings)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Admins only")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Admins only")
             return
         try:
             instance = bot.instances.resolve(container_id, is_admin=True)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         await interaction.response.defer(ephemeral=True)
         try:
             returncode, output = await bot.instances.exec_command(
                 instance, command, actor=interaction.user, is_admin=True
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Command failed", str(exc)), ephemeral=True
             )
@@ -498,8 +498,8 @@ class Admin(commands.Cog):
         bot = self.bot
         try:
             ensure_admin(interaction, bot.settings)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Admins only")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Admins only")
             return
         bot.db.set_setting("maintenance", "1" if enabled else "0")
         await bot.audit.log(
@@ -518,8 +518,8 @@ class Admin(commands.Cog):
         bot = self.bot
         try:
             ensure_admin(interaction, bot.settings)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Admins only")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Admins only")
             return
         settings = bot.settings
         channel_id = settings.announce_channel_id or settings.log_channel_id
@@ -570,8 +570,8 @@ class Admin(commands.Cog):
         bot = self.bot
         try:
             ensure_admin(interaction, bot.settings)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Admins only")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Admins only")
             return
         await interaction.response.defer(ephemeral=True)
         ok, message = await bot.network.sync_rules(bot.db.list_instances(), bot.db.all_forwards())
@@ -602,8 +602,8 @@ class Admin(commands.Cog):
         bot = self.bot
         try:
             ensure_admin(interaction, bot.settings)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Admins only")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Admins only")
             return
         await interaction.response.defer(ephemeral=True)
         total = bot.db.count_audit()
@@ -633,8 +633,8 @@ class Admin(commands.Cog):
         bot = self.bot
         try:
             ensure_admin(interaction, bot.settings)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Admins only")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Admins only")
             return
         instances = bot.db.list_instances(owner_id=user.id)
         used = bot.db.sum_resources(user.id)
@@ -699,8 +699,8 @@ class Admin(commands.Cog):
         bot = self.bot
         try:
             ensure_admin(interaction, bot.settings)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Admins only")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Admins only")
             return
         metric_key = metric.value if metric is not None else "cpu"
         await interaction.response.defer(ephemeral=True)
@@ -779,8 +779,8 @@ class Admin(commands.Cog):
         bot = self.bot
         try:
             ensure_admin(interaction, bot.settings)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Admins only")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Admins only")
             return
         if not reset and instances is None and cpu is None and ram_mb is None and disk_gb is None:
             await respond_error(
@@ -836,8 +836,8 @@ class Admin(commands.Cog):
         bot = self.bot
         try:
             ensure_admin(interaction, bot.settings)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Admins only")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Admins only")
             return
         if user.id == interaction.user.id:
             await respond_error(interaction, bot, "Not allowed", "You cannot block yourself.")
@@ -876,8 +876,8 @@ class Admin(commands.Cog):
         bot = self.bot
         try:
             ensure_admin(interaction, bot.settings)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Admins only")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Admins only")
             return
         bot.db.upsert_user(user.id, getattr(user, "name", str(user)), banned=0)
         await bot.audit.log(
@@ -891,7 +891,7 @@ class Admin(commands.Cog):
             ),
         )
         await interaction.response.send_message(
-            embed=bot.embeds.ok("Member unblocked", f"> <@{user.id}> may use GP Cloud again."),
+            embed=bot.embeds.ok("Member unblocked", f"> <@{user.id}> may use Titancloud again."),
             ephemeral=True,
         )
 
@@ -906,8 +906,8 @@ class Admin(commands.Cog):
         bot = self.bot
         try:
             ensure_admin(interaction, bot.settings)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Admins only")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Admins only")
             return
         await interaction.response.defer(ephemeral=True)
         if not await bot.lxc.is_installed():
@@ -1021,8 +1021,8 @@ class Admin(commands.Cog):
         bot = self.bot
         try:
             ensure_superuser(interaction, bot.settings)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Superusers only")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Superusers only")
             return
         await interaction.response.defer(ephemeral=True)
         try:

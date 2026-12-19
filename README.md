@@ -1,8 +1,8 @@
-# ☁️ GP Cloud — Privileged LXC VPS Deployer for Discord
+# ☁️ Titancloud — Privileged LXC VPS Deployer for Discord
 
-**GP Cloud** turns a Discord server into a professional control plane for **privileged LXC containers**. Administrators deploy complete Linux servers with one slash command (or the interactive deploy wizard), members manage them from polished Discord panels, and the bot takes care of provisioning, SSH access, firewall port forwarding, monitoring, quotas, backups and expiry automatically.
+**Titancloud** turns a Discord server into a professional control plane for **privileged LXC containers**. Administrators deploy complete Linux servers with one slash command (or the interactive deploy wizard), members manage them from polished Discord panels, and the bot takes care of provisioning, SSH access, firewall port forwarding, monitoring, quotas, backups and expiry automatically.
 
-> **Version 2.1.0** — a full rewrite of the original Docker-based `vps-deploy-bot` into a privileged LXC control plane, now with day-2 operations: custom port forwarding, snapshots, cloning, shared access, scheduled backups, watchdog auto-restart and usage history.
+> **Version 2.2.0** — Titancloud (formerly GP Cloud): a full rewrite of the original Docker-based `vps-deploy-bot` into a privileged LXC control plane, with day-2 operations: custom port forwarding, snapshots, cloning, shared access, scheduled backups, watchdog auto-restart and usage history.
 
 ---
 
@@ -22,8 +22,8 @@
 - **Scheduled backups with retention** — `/schedule-backup <id> <every_hours> [keep]` configures per-instance automatic backup intervals and archive retention, executed by the background scheduler with DM notifications for successes and failures.
 - **Usage history** — `/usage <id> [hours]` renders CPU and memory sparklines, averages and peaks from samples collected by the scheduler (`ENABLE_METRICS`, `METRICS_INTERVAL`, `METRICS_RETENTION_DAYS`).
 - **Staff console** — `/admin` shows host resources, all instances, audit log, network reconciliation, maintenance mode, broadcasts, health checks and a shortcut to the deploy wizard.
-- **First-boot provisioning** — installs OpenSSH and useful tools, enables root password/key login, writes a branded MOTD and `gpcloud-info` helper, works across `apt`, `dnf`/`yum`, `apk`, `pacman`, `zypper` and `xbps`.
-- **Per-instance SSH access** — each container gets a random port in the configured range, published through dedicated iptables chains (`GPVPS-PREROUTING` / `GPVPS-FORWARD`) that are rebuilt from the database at any time with `/reconcile`.
+- **First-boot provisioning** — installs OpenSSH and useful tools, enables root password/key login, writes a branded MOTD and `titancloud-info` helper, works across `apt`, `dnf`/`yum`, `apk`, `pacman`, `zypper` and `xbps`.
+- **Per-instance SSH access** — each container gets a random port in the configured range, published through dedicated iptables chains (`TITANCLOUD-PREROUTING` / `TITANCLOUD-FORWARD`) that are rebuilt from the database at any time with `/reconcile`.
 - **Rich lifecycle management** — start, stop, restart, kill, freeze/resume, reinstall another OS, change CPU/RAM live, transfer ownership, extend expiry, inspect via `/exec` and `/logs`.
 - **Backups** — `/backup`, `/backups`, `/restore`, `/delbackup`; archives are rotated automatically and stored in `BACKUP_DIR`, with optional per-instance scheduled backups and retention.
 - **Quotas & overcommit protection** — per-user defaults with per-member overrides (`/setquota`), global host limits, RAM/CPU overcommit factors and minimum free disk checks.
@@ -70,11 +70,11 @@ The installer will:
 
 1. Install `lxc`, `lxc-templates`, `bridge-utils`, `dnsmasq-base`, `iptables`, Python and friends.
 2. Configure `/etc/default/lxc-net` with the `lxcbr0` bridge (`10.0.3.0/24`, DHCP `10.0.3.100–254`) and enable `lxc-net.service`.
-3. Enable IPv4 forwarding (`/etc/sysctl.d/99-gpcloud.conf`).
-4. Copy the application to `/opt/gpcloud`, create `/var/lib/gpcloud` and `/var/backups/gpcloud`.
-5. Create `/opt/gpcloud/.venv` and install `requirements.txt`.
+3. Enable IPv4 forwarding (`/etc/sysctl.d/99-titancloud.conf`).
+4. Copy the application to `/opt/titancloud`, create `/var/lib/titancloud` and `/var/backups/titancloud`.
+5. Create `/opt/titancloud/.venv` and install `requirements.txt`.
 6. Ask for your Discord token, guild ID, admin roles, channels and public host (or create `.env` from `.env.example` in non-interactive mode).
-7. Install and enable the `gpcloud.service` systemd unit.
+7. Install and enable the `titancloud.service` systemd unit.
 8. Open the SSH port range in `ufw`/`firewalld` if one of them is active.
 9. Start the bot when a token is configured.
 
@@ -88,23 +88,23 @@ The installer will:
    https://discord.com/api/oauth2/authorize?client_id=YOUR_APP_ID&permissions=83968&scope=bot%20applications.commands
    ```
 
-4. Put at least one of `ADMIN_ROLE_IDS` or `SUPERUSER_IDS` in `/opt/gpcloud/.env`, then restart: `systemctl restart gpcloud`.
+4. Put at least one of `ADMIN_ROLE_IDS` or `SUPERUSER_IDS` in `/opt/titancloud/.env`, then restart: `systemctl restart titancloud`.
 
 > 💡 Set `GUILD_ID` while testing so slash commands sync instantly to your server. Without it, commands sync globally and can take up to an hour to appear.
 
 ### Useful service commands
 
 ```bash
-systemctl status gpcloud
-journalctl -u gpcloud -f
-systemctl restart gpcloud
+systemctl status titancloud
+journalctl -u titancloud -f
+systemctl restart titancloud
 ```
 
 ---
 
 ## ⚙️ Configuration
 
-Configuration lives in `/opt/gpcloud/.env`. Copy `.env.example` to `.env` and edit it; every key has a sensible default.
+Configuration lives in `/opt/titancloud/.env`. Copy `.env.example` to `.env` and edit it; every key has a sensible default.
 
 | Key | Default | Description |
 | --- | --- | --- |
@@ -121,9 +121,9 @@ Configuration lives in `/opt/gpcloud/.env`. Copy `.env.example` to `.env` and ed
 | `MAX_FORWARDS_PER_INSTANCE` | `5` | Maximum custom port forwards per instance (0–50). |
 | `LXC_PATH` | `/var/lib/lxc` | LXC container directory. |
 | `LXC_ARCH` | `auto` | LXC architecture (`auto`, `amd64`, `arm64`, …). |
-| `DB_PATH` | `/var/lib/gpcloud/gpcloud.db` | SQLite database path. |
-| `BACKUP_DIR` | `/var/backups/gpcloud` | Backup archive directory. |
-| `LOG_DIR` | `logs` | Log directory (rotating `gpcloud.log`). |
+| `DB_PATH` | `/var/lib/titancloud/titancloud.db` | SQLite database path. |
+| `BACKUP_DIR` | `/var/backups/titancloud` | Backup archive directory. |
+| `LOG_DIR` | `logs` | Log directory (rotating `titancloud.log`). |
 | `BACKUP_KEEP` | `3` | Number of backups kept per instance. |
 | `BACKUP_MAX_AGE_DAYS` | `30` | Reserved for backup retention policies. |
 | `MAX_INSTANCES_PER_USER` | `2` | Default instance quota per member. |
@@ -156,11 +156,11 @@ Configuration lives in `/opt/gpcloud/.env`. Copy `.env.example` to `.env` and ed
 | `ALLOW_EXEC` | `true` | Allow administrators to use `/exec`. |
 | `PROVISION_UPDATE` | `false` | Run a full system upgrade during first-boot provisioning. |
 | `PROVISION_TIMEOUT` | `900` | Timeout for the provisioning script in seconds. |
-| `BRAND_NAME` | `GP Cloud` | Brand shown in embeds. |
+| `BRAND_NAME` | `Titancloud` | Brand shown in embeds. |
 | `SUPPORT_URL` | — | Optional support link shown in `/help`. |
 | `LOG_LEVEL` | `INFO` | Python logging level. |
 
-After editing `.env`, restart the service: `systemctl restart gpcloud`.
+After editing `.env`, restart the service: `systemctl restart titancloud`.
 
 ---
 
@@ -249,7 +249,7 @@ Require an admin role in `ADMIN_ROLE_IDS`, Discord Administrator permission, or 
 3. **Downloading OS image** — `lxc-create -n <name> -t download -- --dist <distro> --release <release> --arch <arch>`.
 4. **Configuring container** — rewrites `/var/lib/lxc/<name>/config` as a privileged profile: removes `lxc.idmap`, sets `lxc.apparmor.profile = unconfined`, clears capability drops, applies cgroup v2 (`lxc.cgroup2.*`) or v1 limits for CPU/RAM/pids, configures the bridge with DHCP and a generated MAC.
 5. **Booting container** — `lxc-start`, then waits for an IPv4 address reported by `lxc-info`.
-6. **Provisioning SSH** — uploads and runs a POSIX bootstrap script: installs `openssh-server` and common tools for the detected package manager, configures root login, enables the daemon (systemd/openrc/runit), writes a branded MOTD and `gpcloud-info`, then sets the root password and optional SSH key and waits for SSH on port 22.
+6. **Provisioning SSH** — uploads and runs a POSIX bootstrap script: installs `openssh-server` and common tools for the detected package manager, configures root login, enables the daemon (systemd/openrc/runit), writes a branded MOTD and `titancloud-info`, then sets the root password and optional SSH key and waits for SSH on port 22.
 7. **Finalizing** — marks the instance `running`, rebuilds iptables rules, resolves the public host and returns credentials.
 
 If anything fails, the new container is stopped and destroyed, the database record is removed and firewall rules are resynced.
@@ -262,15 +262,15 @@ If anything fails, the new container is stopped and destroyed, the database reco
 
 - Containers attach to the `lxcbr0` bridge and receive a DHCP address (`10.0.3.100–254` by default).
 - Public SSH access and custom port forwards use two dedicated iptables chains:
-  - `GPVPS-PREROUTING` in the `nat` table: `DNAT` from `<public>:<ssh_port>` to `<container_ip>:22`, plus one `DNAT` rule per custom forward from `<public>:<public_port>` to `<container_ip>:<private_port>` (`tcp` or `udp`), for instances whose status is `running` and whose container IP is known.
-  - `GPVPS-FORWARD` in the `filter` table: accepts the matching forwarded traffic to those containers.
-- Each rule is tagged with an iptables comment (`gpcloud-<instance>` or `gpcloud-fwd-<forward>`), so rebuilding the chains is deterministic and never touches unrelated rules.
+  - `TITANCLOUD-PREROUTING` in the `nat` table: `DNAT` from `<public>:<ssh_port>` to `<container_ip>:22`, plus one `DNAT` rule per custom forward from `<public>:<public_port>` to `<container_ip>:<private_port>` (`tcp` or `udp`), for instances whose status is `running` and whose container IP is known.
+  - `TITANCLOUD-FORWARD` in the `filter` table: accepts the matching forwarded traffic to those containers.
+- Each rule is tagged with an iptables comment (`titancloud-<instance>` or `titancloud-fwd-<forward>`), so rebuilding the chains is deterministic and never touches unrelated rules.
 - `NetworkManager.sync_rules()` rebuilds these chains idempotently from the database; it runs after every power action, port-forward change, deployment/deletion, on the scheduler interval, and manually via `/reconcile`.
 - **Custom port forwarding** — `/ports add` validates TCP/UDP protocol, private port `1–65535`, public port inside `PORT_RANGE_START–PORT_RANGE_END`, uniqueness against every SSH port and forward, and the per-instance limit `MAX_FORWARDS_PER_INSTANCE`. Set `ENABLE_PORT_FORWARDS=false` to disable the feature. Forwards to stopped instances stay stored and are applied automatically when the instance starts.
 - Make sure your cloud provider firewall / `ufw` / `firewalld` allows the configured port range (`20000–40000` by default).
 - Run `/health` to verify bridge, iptables, IP forwarding, rule presence and public host detection.
 
-> **Note:** container IPs come from DHCP and may change after restarts. GP Cloud re-reads the IP on every start and rebuilds rules, so forwards stay correct.
+> **Note:** container IPs come from DHCP and may change after restarts. Titancloud re-reads the IP on every start and rebuilds rules, so forwards stay correct.
 
 ---
 
@@ -321,7 +321,7 @@ The `tasks` cog runs while the bot is online:
 ```
 BOOOOTT/
 ├── bot.py                     # Entry point: logging, bot bootstrap, error handler
-├── gpcloud/
+├── titancloud/
 │   ├── config.py              # Settings dataclass + .env loader
 │   ├── constants.py           # Version, colors, plans, OS catalog, limits
 │   ├── database.py            # Thread-safe SQLite layer (instances, shares, forwards, metrics)
@@ -353,7 +353,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt pytest
 
-# Run unit tests (utils, database, constants, LXC parsers, network rules, 2.1 features)
+# Run unit tests (utils, database, constants, LXC parsers, network rules, feature suite)
 pytest -q
 ruff check .
 ```
@@ -378,14 +378,18 @@ The test suite does not require LXC, iptables or root: it covers pure helpers, S
 | Auto-restart keeps getting disabled | The watchdog disabled it after 3 failed restarts within an hour. Check `/logs <id>`, fix the container issue, start it and enable `/autorestart` again. |
 | `/deploy` says host memory/CPU capacity exceeded | Raise `OVERCOMMIT_RAM` / `OVERCOMMIT_CPU` carefully or lower instance specs. |
 | `/cleanup` reports orphan containers | Containers named `vps-*` on the host are not in the database (e.g. after restoring a backup). Review the report, then run `/cleanup apply:true`. |
-| Bot cannot write database | Ensure `/var/lib/gpcloud` is writable by root (the service runs as root). |
+| Bot cannot write database | Ensure `/var/lib/titancloud` is writable by root (the service runs as root). |
 | `pip`/install issues on Debian | Ensure `python3-venv` is installed (the installer handles this). |
 
 ---
 
 ## 🔁 Migrating from v1
 
-The original bot stored `user|container_id|ssh_line` rows in `database.txt` and used Docker images such as `ubuntu-vps`. Version 2 drops Docker entirely and uses SQLite (`DB_PATH`). Old containers and `database.txt` records are not imported automatically — deploy fresh instances with `/deploy`. If you want to keep the old files for reference, leave them outside `/opt/gpcloud`.
+The original bot stored `user|container_id|ssh_line` rows in `database.txt` and used Docker images such as `ubuntu-vps`. Version 2 drops Docker entirely and uses SQLite (`DB_PATH`). Old containers and `database.txt` records are not imported automatically — deploy fresh instances with `/deploy`. If you want to keep the old files for reference, leave them outside `/opt/titancloud`.
+
+### Upgrading from GP Cloud (v2.1)
+
+The v2.2 rebrand renames the Python package, systemd unit, default directories and iptables chains. Existing GP Cloud installs are not moved automatically: either re-run `sudo bash install.sh` from the new checkout (which installs fresh to `/opt/titancloud`), or move the app, `.env`, database and backups from `/opt/gpcloud`, `/var/lib/gpcloud` and `/var/backups/gpcloud` to the new `titancloud` paths, update `DB_PATH`/`BACKUP_DIR`, and run `/reconcile` so firewall rules are rebuilt on the `TITANCLOUD-*` chains. Disable and remove the old `gpcloud.service` unit afterwards.
 
 ---
 

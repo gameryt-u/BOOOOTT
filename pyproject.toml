@@ -1,7 +1,7 @@
 [project]
-name = "gpcloud"
-version = "2.1.0"
-description = "GP Cloud — privileged LXC VPS deployer and control plane for Discord"
+name = "titancloud"
+version = "2.2.0"
+description = "Titancloud — privileged LXC VPS deployer and control plane for Discord"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

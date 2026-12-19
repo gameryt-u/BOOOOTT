@@ -9,7 +9,7 @@ import discord
 from discord import app_commands
 
 from ..checks import is_admin
-from ..errors import GPCloudError
+from ..errors import TitanCloudError
 from ..utils import truncate
 from ..views.common import PaginatorView
 
@@ -77,8 +77,8 @@ async def respond_error(
             pass
 
 
-async def respond_gpcloud_error(
-    interaction: discord.Interaction, bot: Any, exc: GPCloudError, *, title: str = "Request failed"
+async def respond_titancloud_error(
+    interaction: discord.Interaction, bot: Any, exc: TitanCloudError, *, title: str = "Request failed"
 ) -> None:
     description = str(exc)
     if not description:

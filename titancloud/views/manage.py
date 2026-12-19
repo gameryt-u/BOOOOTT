@@ -17,7 +17,7 @@ from ..constants import (
     host_arch,
     resolve_os,
 )
-from ..errors import GPCloudError
+from ..errors import TitanCloudError
 from ..lxc import LXCInfo
 from ..utils import (
     code_block,
@@ -251,7 +251,7 @@ async def build_manage_view(
         admin_flag = clicker_admin(interaction)
         try:
             updated, warnings = await coro_factory(fresh_instance(), admin_flag)
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.followup.send(
                 embed=bot.embeds.error("Action failed", str(exc)), ephemeral=True
             )
@@ -391,7 +391,7 @@ async def build_manage_view(
                 requester_id=inter.user.id,
                 is_admin=clicker_admin(inter),
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await inter.followup.send(embed=bot.embeds.error("Stats failed", str(exc)), ephemeral=True)
             return
         await inter.followup.send(embed=build_stats_embed(bot, fresh_instance(), stats), ephemeral=True)
@@ -409,7 +409,7 @@ async def build_manage_view(
             text = await bot.instances.logs(
                 fresh_instance(), lines=60, requester_id=inter.user.id, is_admin=clicker_admin(inter)
             )
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await inter.followup.send(embed=bot.embeds.error("Logs failed", str(exc)), ephemeral=True)
             return
         await inter.followup.send(embed=build_logs_embed(bot, fresh_instance(), text), ephemeral=True)
@@ -440,7 +440,7 @@ async def build_manage_view(
             pass
         try:
             backup = await bot.instances.backup(fresh_instance(), inter.user, is_admin=clicker_admin(inter))
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await inter.followup.send(embed=bot.embeds.error("Backup failed", str(exc)), ephemeral=True)
             await present_instance(bot, inter, instance_id, author_id=author_id, is_admin_view=is_admin_view, back=back)
             return
@@ -585,7 +585,7 @@ async def build_manage_view(
                 updated, ssh_command, password, warnings = await bot.instances.reinstall(
                     inst, chosen, inter.user, progress=on_progress
                 )
-            except GPCloudError as exc:
+            except TitanCloudError as exc:
                 await inter.edit_original_response(
                     embed=bot.embeds.error("Reinstall failed", truncate(str(exc), 1500))
                 )
@@ -633,7 +633,7 @@ async def build_manage_view(
         inst = fresh_instance()
         try:
             bot.instances.ensure_access(inst, inter.user.id, clicker_admin(inter))
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await inter.response.send_message(
                 embed=bot.embeds.error("Tools unavailable", str(exc)), ephemeral=True
             )
@@ -697,7 +697,7 @@ async def build_manage_view(
             return
         try:
             await bot.instances.delete(inst, inter.user, is_admin=clicker_admin(inter))
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await inter.edit_original_response(
                 embed=bot.embeds.error("Delete failed", truncate(str(exc), 1000))
             )

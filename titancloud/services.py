@@ -39,11 +39,11 @@ from .embeds import Embeds
 from .errors import (
     AmbiguousInstance,
     DeployError,
-    GPCloudError,
     MaintenanceError,
     NotFoundError,
     OwnerOnly,
     QuotaError,
+    TitanCloudError,
     ValidationError,
 )
 from .lxc import LXCInfo, LXCManager, strip_ansi
@@ -440,7 +440,7 @@ class DeployService:
                 await self._rollback_new(instance_id, lxc_name)
                 if isinstance(exc, DeployError):
                     raise
-                if isinstance(exc, GPCloudError):
+                if isinstance(exc, TitanCloudError):
                     raise
                 log.exception("Unexpected deploy failure for %s", lxc_name)
                 raise DeployError(stage, f"Unexpected error: {exc}") from exc
@@ -594,7 +594,7 @@ class DeployService:
                     pass
                 if isinstance(exc, DeployError):
                     raise
-                if isinstance(exc, GPCloudError):
+                if isinstance(exc, TitanCloudError):
                     raise
                 log.exception("Unexpected reinstall failure for %s", name)
                 raise DeployError(stage, f"Unexpected error: {exc}") from exc
@@ -666,10 +666,10 @@ class DeployService:
                     return
                 start_result = await self.lxc.start(source_name)
                 if not start_result.ok:
-                    raise GPCloudError(f"Could not restart source `{source_name}`: {start_result.tail(300)}")
+                    raise TitanCloudError(f"Could not restart source `{source_name}`: {start_result.tail(300)}")
                 src_ip = await self.lxc.wait_for_ip(source_name, timeout=110)
                 if not src_ip:
-                    raise GPCloudError(f"Source `{source_name}` restarted but did not obtain an IP address in time.")
+                    raise TitanCloudError(f"Source `{source_name}` restarted but did not obtain an IP address in time.")
                 if was_frozen:
                     await self.lxc.freeze(source_name)
                     self.db.update_instance(str(instance["id"]), status="frozen", ip=src_ip)
@@ -721,7 +721,7 @@ class DeployService:
                     await self.network.sync_rules(self.db.list_instances(), self.db.all_forwards())
                 except Exception:
                     pass
-                if isinstance(exc, GPCloudError):
+                if isinstance(exc, TitanCloudError):
                     raise
                 log.exception("Unexpected clone failure for %s", lxc_name)
                 raise DeployError("Cloning container", f"Unexpected error: {exc}") from exc
@@ -842,12 +842,12 @@ class InstanceService:
             result = await self.lxc.start(name)
             if not result.ok:
                 self.db.update_instance(str(instance["id"]), status="error")
-                raise GPCloudError(f"Could not start `{name}`: {result.tail(500)}")
+                raise TitanCloudError(f"Could not start `{name}`: {result.tail(500)}")
         ip = await self.lxc.wait_for_ip(name, timeout=110)
         if not ip:
             await self.lxc.stop(name, force=True)
             self.db.update_instance(str(instance["id"]), status="stopped", ip=None)
-            raise GPCloudError(f"`{name}` started but did not obtain an IP address; it was stopped again.")
+            raise TitanCloudError(f"`{name}` started but did not obtain an IP address; it was stopped again.")
         updated = self.db.update_instance(
             str(instance["id"]), status="running", ip=ip, last_started_at=now_iso()
         ) or instance
@@ -867,7 +867,7 @@ class InstanceService:
         if info.state != "STOPPED":
             result = await self.lxc.stop(name, force=force)
             if not result.ok and (await self.lxc.state(name)) != "STOPPED":
-                raise GPCloudError(f"Could not stop `{name}`: {result.tail(500)}")
+                raise TitanCloudError(f"Could not stop `{name}`: {result.tail(500)}")
         updated = self.db.update_instance(str(instance["id"]), status="stopped") or instance
         warnings = await self._sync()
         return updated, warnings
@@ -931,7 +931,7 @@ class InstanceService:
             raise ValidationError("Only running instances can be suspended.")
         result = await self.lxc.freeze(name)
         if not result.ok:
-            raise GPCloudError(f"Could not suspend `{name}`: {result.tail(500)}")
+            raise TitanCloudError(f"Could not suspend `{name}`: {result.tail(500)}")
         updated = self.db.update_instance(str(instance["id"]), status="frozen") or instance
         warnings = await self._sync()
         await self.audit.log(
@@ -950,7 +950,7 @@ class InstanceService:
             raise ValidationError("This instance is not suspended.")
         result = await self.lxc.unfreeze(name)
         if not result.ok:
-            raise GPCloudError(f"Could not resume `{name}`: {result.tail(500)}")
+            raise TitanCloudError(f"Could not resume `{name}`: {result.tail(500)}")
         updated = self.db.update_instance(str(instance["id"]), status="running") or instance
         warnings = await self._sync()
         await self.audit.log(
@@ -978,7 +978,7 @@ class InstanceService:
         password = generate_password(20)
         result = await self.lxc.set_password(str(instance["name"]), password)
         if not result.ok:
-            raise GPCloudError(f"Could not update the root password: {result.tail(500)}")
+            raise TitanCloudError(f"Could not update the root password: {result.tail(500)}")
         updated = self.db.update_instance(str(instance["id"]), root_password=password) or instance
         await self.audit.log(
             "Root password rotated", actor, target=f"`{instance['id']}` ({instance['name']})",
@@ -1005,7 +1005,7 @@ class InstanceService:
         content = "\n".join(lines) + "\n"
         write = await self.lxc.write_file(str(instance["name"]), "/root/.ssh/authorized_keys", content, mode="600")
         if not write.ok:
-            raise GPCloudError(f"Could not write authorized_keys: {write.tail(400)}")
+            raise TitanCloudError(f"Could not write authorized_keys: {write.tail(400)}")
         await self.lxc.shell(str(instance["name"]), "chmod 700 /root/.ssh && chown -R root:root /root/.ssh", timeout=20)
         updated = self.db.update_instance(str(instance["id"]), ssh_key=clean) or instance
         await self.audit.log(
@@ -1164,7 +1164,7 @@ class InstanceService:
             )
         result = await self.lxc.snapshot_create(name, comment)
         if not result.ok:
-            raise GPCloudError(f"Snapshot failed: {result.tail(600)}")
+            raise TitanCloudError(f"Snapshot failed: {result.tail(600)}")
         snapshots = await self.lxc.snapshot_list(name)
         snapshot = snapshots[-1] if snapshots else {"name": "snapshot", "path": "", "info": comment or ""}
         await self.audit.log(
@@ -1201,7 +1201,7 @@ class InstanceService:
                     await self.lxc.start(name)
                 except Exception:
                     pass
-            raise GPCloudError(f"Snapshot restore failed: {result.tail(700)}")
+            raise TitanCloudError(f"Snapshot restore failed: {result.tail(700)}")
         fresh = self.db.get_instance(str(instance["id"])) or instance
         updated, warnings = await self._start_raw(fresh)
         await self.audit.log(
@@ -1225,7 +1225,7 @@ class InstanceService:
             raise NotFoundError(f"No snapshot named `{snapshot_name}` exists for this instance.")
         result = await self.lxc.snapshot_destroy(name, snapshot_name)
         if not result.ok:
-            raise GPCloudError(f"Could not delete snapshot: {result.tail(500)}")
+            raise TitanCloudError(f"Could not delete snapshot: {result.tail(500)}")
         await self.audit.log(
             "Snapshot deleted",
             actor,
@@ -1436,7 +1436,7 @@ class InstanceService:
             raise ValidationError("Start the instance before opening a tmate session.")
         session, error = await self.lxc.start_tmate(str(instance["name"]))
         if not session:
-            raise GPCloudError(f"Could not create a tmate session: {error}")
+            raise TitanCloudError(f"Could not create a tmate session: {error}")
         self.db.update_instance(str(instance["id"]), tmate=session)
         await self.audit.log(
             "tmate session opened", actor, target=f"`{instance['id']}` ({instance['name']})",
@@ -1466,7 +1466,7 @@ class InstanceService:
         dest = self.settings.backup_dir / f"{instance['id']}-{backup_id}-{timestamp}.tar.gz"
         ok, size, error = await self.lxc.backup(name, dest)
         if not ok:
-            raise GPCloudError(f"Backup failed: {error}")
+            raise TitanCloudError(f"Backup failed: {error}")
         backup = self.db.create_backup(backup_id, str(instance["id"]), str(dest), size, int(actor.id))
         self.db.update_instance(str(instance["id"]), last_backup_at=now_iso())
         # Rotate old backups.
@@ -1516,7 +1516,7 @@ class InstanceService:
                 await self.lxc.start(name)
             except Exception:
                 pass
-            raise GPCloudError(f"Restore failed: {error}")
+            raise TitanCloudError(f"Restore failed: {error}")
         updated, start_warn = await self._start_raw(instance)
         warnings.extend(start_warn)
         await self.audit.log(
@@ -1553,7 +1553,7 @@ class InstanceService:
             await self.lxc.stop(name, force=True)
             result = await self.lxc.destroy(name)
             if not result.ok and await self.lxc.exists(name):
-                raise GPCloudError(f"Could not destroy `{name}`: {result.tail(600)}")
+                raise TitanCloudError(f"Could not destroy `{name}`: {result.tail(600)}")
         for backup in self.db.list_backups(str(instance["id"])):
             try:
                 Path(str(backup["path"])).unlink(missing_ok=True)
@@ -1640,7 +1640,7 @@ class InstanceService:
         progress: Callable[[int, str, str], Awaitable[None] | None] | None = None,
     ) -> tuple[dict[str, Any], str, str, list[str]]:
         if self.deployer is None:
-            raise GPCloudError("Deploy service is not initialised.")
+            raise TitanCloudError("Deploy service is not initialised.")
         result = await self.deployer.recreate(instance, image, actor, progress=progress)
         updated, ssh_command, password, warnings = result
         await self.audit.log(

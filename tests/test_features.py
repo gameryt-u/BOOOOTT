@@ -8,19 +8,19 @@ from datetime import timedelta
 
 import pytest
 
-from gpcloud.config import Settings, load_settings
-from gpcloud.database import Database
-from gpcloud.embeds import Embeds
-from gpcloud.errors import NotFoundError, OwnerOnly, ValidationError
-from gpcloud.lxc import LXCManager, parse_snapshot_list
-from gpcloud.network import NetworkManager
-from gpcloud.services import InstanceService
-from gpcloud.utils import CommandResult, iso, sparkline, utcnow
+from titancloud.config import Settings, load_settings
+from titancloud.database import Database
+from titancloud.embeds import Embeds
+from titancloud.errors import NotFoundError, OwnerOnly, ValidationError
+from titancloud.lxc import LXCManager, parse_snapshot_list
+from titancloud.network import NetworkManager
+from titancloud.services import InstanceService
+from titancloud.utils import CommandResult, iso, sparkline, utcnow
 
 
 @pytest.fixture()
 def db(tmp_path):
-    database = Database(tmp_path / "gpcloud.db")
+    database = Database(tmp_path / "titancloud.db")
     try:
         yield database
     finally:
@@ -237,8 +237,8 @@ def test_plan_rules_includes_ssh_and_custom_forwards():
 
     nat_text = [" ".join(rule) for rule in nat]
     fwd_text = [" ".join(rule) for rule in fwd]
-    assert any("gpcloud-run1" in line and "10.0.3.101:22" in line for line in nat_text)
-    assert any("gpcloud-fwd-fw1" in line and "--dport 25565" in line and "10.0.3.101:25565" in line for line in nat_text)
+    assert any("titancloud-run1" in line and "10.0.3.101:22" in line for line in nat_text)
+    assert any("titancloud-fwd-fw1" in line and "--dport 25565" in line and "10.0.3.101:25565" in line for line in nat_text)
     assert any("udp" in line and "--dport 20005" in line and "10.0.3.101:53" in line for line in nat_text)
     assert not any("20001" in line and "8080" in line for line in nat_text)
     assert not any("sctp" in line for line in nat_text)
@@ -522,7 +522,7 @@ def test_lxc_copy_and_snapshot_argv(monkeypatch, tmp_path):
         calls.append((argv, comment_text))
         return CommandResult(tuple(argv), 0, "", "", 0.01)
 
-    monkeypatch.setattr("gpcloud.lxc.run_command", fake_run_command)
+    monkeypatch.setattr("titancloud.lxc.run_command", fake_run_command)
     settings = Settings()
     settings.lxc_path = str(tmp_path)
     lxc = LXCManager(settings)

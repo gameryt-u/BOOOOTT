@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gpcloud.config import Settings, load_settings
+from titancloud.config import Settings, load_settings
 
 ENV_KEYS = [
     "DISCORD_TOKEN",
@@ -78,11 +78,11 @@ def test_defaults_without_env(tmp_path, monkeypatch):
     assert settings.enforce_disk_quota is True
     assert settings.monitor_interval == 60 and settings.network_sync_interval == 300 and settings.disk_check_interval == 900
     assert settings.allow_exec is True and settings.provision_update is False
-    assert settings.brand == "GP Cloud"
+    assert settings.brand == "Titancloud"
     assert settings.log_level == "INFO"
     # Relative defaults are anchored at the project/base directory; absolute defaults stay absolute.
     assert settings.log_dir == tmp_path / "logs"
-    assert settings.backup_dir.name == "gpcloud" and settings.backup_dir.is_absolute()
+    assert settings.backup_dir.name == "titancloud" and settings.backup_dir.is_absolute()
 
 
 def test_custom_env_values(tmp_path, monkeypatch):
@@ -194,7 +194,7 @@ def test_invalid_and_out_of_range_values_are_sanitised(tmp_path, monkeypatch):
 
 def test_settings_ensure_directories(tmp_path):
     settings = Settings(
-        db_path=tmp_path / "db" / "gpcloud.db",
+        db_path=tmp_path / "db" / "titancloud.db",
         backup_dir=tmp_path / "backups",
         log_dir=tmp_path / "logs",
     )

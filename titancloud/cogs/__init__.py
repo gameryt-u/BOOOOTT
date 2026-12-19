@@ -1,3 +1,3 @@
-"""Discord cogs for GP Cloud."""
+"""Discord cogs for Titancloud."""
 
 from __future__ import annotations

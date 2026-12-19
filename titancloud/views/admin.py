@@ -10,7 +10,7 @@ import discord
 
 from ..checks import ensure_admin, is_admin
 from ..constants import COLOR_INFO, COLOR_PRIMARY, COLOR_WARNING
-from ..errors import GPCloudError
+from ..errors import TitanCloudError
 from ..services import get_host_stats, maintenance_enabled
 from ..utils import truncate
 from .common import BaseView, PaginatorView
@@ -50,7 +50,7 @@ class BroadcastModal(discord.ui.Modal, title="Broadcast announcement"):
         settings = bot.settings
         try:
             ensure_admin(interaction, settings)
-        except GPCloudError as exc:
+        except TitanCloudError as exc:
             await interaction.response.send_message(
                 embed=bot.embeds.error("Admins only", str(exc)), ephemeral=True
             )
@@ -352,7 +352,7 @@ class AdminPanelView(BaseView):
 async def send_admin_panel(interaction: discord.Interaction, bot: Any) -> None:
     try:
         ensure_admin(interaction, bot.settings)
-    except GPCloudError as exc:
+    except TitanCloudError as exc:
         if interaction.response.is_done():
             await interaction.followup.send(embed=bot.embeds.error("Admins only", str(exc)), ephemeral=True)
         else:

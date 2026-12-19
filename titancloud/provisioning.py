@@ -27,8 +27,8 @@ class ProvisionResult:
 
 
 BOOTSTRAP_SCRIPT = r"""#!/bin/sh
-# GP Cloud first-boot bootstrap. Controlled by the host bot.
-echo "==> GP Cloud bootstrap starting"
+# Titancloud first-boot bootstrap. Controlled by the host bot.
+echo "==> Titancloud bootstrap starting"
 export DEBIAN_FRONTEND=noninteractive
 export APT_LISTCHANGES_FRONTEND=none
 
@@ -98,14 +98,14 @@ if [ -x /usr/sbin/sshd ] && ! command -v sshd >/dev/null 2>&1; then
 fi
 
 if ! command -v sshd >/dev/null 2>&1 && [ ! -x /usr/sbin/sshd ]; then
-  echo "GPVPS_PROVISION_ERROR: openssh-server could not be installed"
+  echo "TITANCLOUD_PROVISION_ERROR: openssh-server could not be installed"
   exit 1
 fi
 
 echo "==> Configuring SSH"
 mkdir -p /etc/ssh/sshd_config.d /run/sshd /var/empty /root/.ssh
 chmod 700 /root/.ssh
-cat > /etc/ssh/sshd_config.d/99-gpcloud.conf <<'SSHEOF'
+cat > /etc/ssh/sshd_config.d/99-titancloud.conf <<'SSHEOF'
 PermitRootLogin yes
 PasswordAuthentication yes
 PubkeyAuthentication yes
@@ -116,7 +116,7 @@ ClientAliveCountMax 3
 MaxAuthTries 5
 SSHEOF
 if ! grep -q "sshd_config.d" /etc/ssh/sshd_config 2>/dev/null; then
-  printf 'Include /etc/ssh/sshd_config.d/*.conf\n' | cat - /etc/ssh/sshd_config > /etc/ssh/sshd_config.gpcloud && mv /etc/ssh/sshd_config.gpcloud /etc/ssh/sshd_config
+  printf 'Include /etc/ssh/sshd_config.d/*.conf\n' | cat - /etc/ssh/sshd_config > /etc/ssh/sshd_config.titancloud && mv /etc/ssh/sshd_config.titancloud /etc/ssh/sshd_config
 fi
 if command -v ssh-keygen >/dev/null 2>&1; then
   ssh-keygen -A >/dev/null 2>&1 || true
@@ -149,16 +149,16 @@ start_ssh() {
 }
 start_ssh
 
-echo "==> Writing GP Cloud identity"
+echo "==> Writing Titancloud identity"
 printf '%s\n' "@@NAME@@" > /etc/hostname
 hostname "@@NAME@@" >/dev/null 2>&1 || true
 if ! grep -q "@@NAME@@" /etc/hosts 2>/dev/null; then
   printf '127.0.1.1 @@NAME@@\n' >> /etc/hosts
 fi
 
-cat > /etc/gpcloud-motd <<'MOTDEOF'
+cat > /etc/titancloud-motd <<'MOTDEOF'
 ==========================================================
-              G P   C L O U D   •   L X C   V P S
+          T I T A N C L O U D   •   L X C   V P S
 ==========================================================
   Instance : @@NAME@@
   OS       : @@OS_NAME@@
@@ -166,24 +166,24 @@ cat > /etc/gpcloud-motd <<'MOTDEOF'
   Disk     : @@DISK_GB@@ GB (soft quota)
   SSH      : ssh -p @@SSH_PORT@@ root@@@PUBLIC_HOST@@
 ----------------------------------------------------------
-  Helpers  : gpcloud-info  •  htop  •  tmux  •  fastfetch
+  Helpers  : titancloud-info  •  htop  •  tmux  •  fastfetch
 ==========================================================
 MOTDEOF
-cp /etc/gpcloud-motd /etc/motd 2>/dev/null || true
+cp /etc/titancloud-motd /etc/motd 2>/dev/null || true
 if [ -d /etc/update-motd.d ]; then
   rm -f /etc/update-motd.d/50-motd-news /etc/update-motd.d/50-landscape-sysinfo \
         /etc/update-motd.d/10-help-text /etc/update-motd.d/91-contract-ua-esm-status \
         /etc/update-motd.d/88-esm-announce /etc/update-motd.d/91-release-upgrade 2>/dev/null || true
-  cat > /etc/update-motd.d/00-gpcloud <<'UPDEOF'
+  cat > /etc/update-motd.d/00-titancloud <<'UPDEOF'
 #!/bin/sh
-cat /etc/gpcloud-motd 2>/dev/null || true
+cat /etc/titancloud-motd 2>/dev/null || true
 UPDEOF
-  chmod +x /etc/update-motd.d/00-gpcloud
+  chmod +x /etc/update-motd.d/00-titancloud
 fi
 
-cat > /usr/local/bin/gpcloud-info <<'INFOEOF'
+cat > /usr/local/bin/titancloud-info <<'INFOEOF'
 #!/bin/sh
-echo "GP Cloud instance information"
+echo "Titancloud instance information"
 echo "-----------------------------"
 echo "Hostname : $(hostname 2>/dev/null || echo unknown)"
 echo "Kernel   : $(uname -sr 2>/dev/null || echo unknown)"
@@ -200,16 +200,16 @@ echo "RAM limit: $MEM"
 echo "Disk used: $(df -h / 2>/dev/null | awk 'NR==2 {print $3 " / " $2}' || echo unknown)"
 echo "SSH port : @@SSH_PORT@@ (on host @@PUBLIC_HOST@@)"
 INFOEOF
-chmod +x /usr/local/bin/gpcloud-info
+chmod +x /usr/local/bin/titancloud-info
 
-cat > /etc/profile.d/gpcloud.sh <<'PROFILEEOF'
+cat > /etc/profile.d/titancloud.sh <<'PROFILEEOF'
 alias ll='ls -alF'
 alias freeh='free -h'
-if [ -t 1 ] && [ -z "$GPVPS_MOTD_SHOWN" ]; then
-  export GPVPS_MOTD_SHOWN=1
+if [ -t 1 ] && [ -z "$TITANCLOUD_MOTD_SHOWN" ]; then
+  export TITANCLOUD_MOTD_SHOWN=1
 fi
 PROFILEEOF
-chmod 644 /etc/profile.d/gpcloud.sh
+chmod 644 /etc/profile.d/titancloud.sh
 
 echo "==> Cleaning package caches"
 case "$PM" in
@@ -220,8 +220,8 @@ case "$PM" in
   zypper) zypper clean -a >/dev/null 2>&1 || true ;;
 esac
 
-rm -f /root/gpcloud-bootstrap.sh 2>/dev/null || true
-echo "GPVPS_PROVISION_OK"
+rm -f /root/titancloud-bootstrap.sh 2>/dev/null || true
+echo "TITANCLOUD_PROVISION_OK"
 """
 
 
@@ -292,15 +292,15 @@ async def provision_container(
 
     await _maybe_await(progress, "Installing SSH server and base tools…")
     script = build_bootstrap_script(settings, instance)
-    write = await lxc.write_file(name, "/root/gpcloud-bootstrap.sh", script, mode="700")
+    write = await lxc.write_file(name, "/root/titancloud-bootstrap.sh", script, mode="700")
     if not write.ok:
         return ProvisionResult(False, error=f"could not upload bootstrap script: {write.tail(600)}")
 
-    result = await lxc.shell(name, "/bin/sh /root/gpcloud-bootstrap.sh", timeout=settings.provision_timeout)
+    result = await lxc.shell(name, "/bin/sh /root/titancloud-bootstrap.sh", timeout=settings.provision_timeout)
     output = strip_ansi(result.stdout + "\n" + result.stderr).strip()
     if result.timed_out:
         return ProvisionResult(False, error=f"provisioning timed out after {settings.provision_timeout}s", output=output)
-    if not result.ok or "GPVPS_PROVISION_OK" not in result.stdout:
+    if not result.ok or "TITANCLOUD_PROVISION_OK" not in result.stdout:
         return ProvisionResult(
             False,
             error=f"bootstrap script failed (exit {result.returncode}): {result.tail(900)}",

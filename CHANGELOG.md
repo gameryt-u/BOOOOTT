@@ -1,6 +1,26 @@
 # Changelog
 
-All notable changes to GP Cloud are documented in this file.
+All notable changes to Titancloud are documented in this file.
+
+## [2.2.0] — 2026-12-19
+
+Rebrand from **GP Cloud** (`gpcloud`) to **Titancloud** (`titancloud`).
+
+### Changed
+
+- Display brand renamed from **GP Cloud** to **Titancloud** (`BRAND_NAME` default is now `Titancloud`).
+- Python package renamed from `gpcloud/` to `titancloud/`; all imports, loggers and package metadata use `titancloud` (`pyproject.toml` name `titancloud`).
+- Default host paths renamed: application in `/opt/titancloud`, SQLite database at `/var/lib/titancloud/titancloud.db`, backups in `/var/backups/titancloud`, sysctl file `/etc/sysctl.d/99-titancloud.conf`, logs in `titancloud.log`.
+- systemd service renamed to `titancloud.service`; `install.sh` and `update.sh` manage the new paths and service, and the installer banner, MOTD and helper branding are Titancloud.
+- In-container helpers and files renamed: `titancloud-info`, `/etc/titancloud-motd`, `/etc/update-motd.d/00-titancloud`, `/etc/profile.d/titancloud.sh`, `/root/titancloud-bootstrap.sh`, SSH `99-titancloud.conf`, markers `TITANCLOUD_PROVISION_OK`, `TITANCLOUD_PROVISION_ERROR` and `TITANCLOUD_MOTD_SHOWN`.
+- iptables chains renamed from `GPVPS-PREROUTING` / `GPVPS-FORWARD` to `TITANCLOUD-PREROUTING` / `TITANCLOUD-FORWARD`; rule comments use `titancloud-<instance>` and `titancloud-fwd-<forward>`.
+- Exception and bot classes renamed to `TitanCloudError` and `TitanCloudBot`.
+- Installer non-interactive switch renamed from `GPC_NONINTERACTIVE` to `TITANCLOUD_NONINTERACTIVE`; the systemd unit documentation URL now points to this repository.
+- Bumped version to **2.2.0**.
+
+### Migration notes
+
+- Existing GP Cloud v2.1 deployments are not migrated automatically: the service name, app/data directories and firewall chains changed. Re-run `sudo bash install.sh` from the new checkout, or move `/opt/gpcloud`, `/var/lib/gpcloud` and `/var/backups/gpcloud` to the new paths, rename the unit and run `/reconcile`.
 
 ## [2.1.0] — 2026-12-18
 
@@ -42,13 +62,13 @@ Complete rewrite of the original Docker-based `vps-deploy-bot` into a privileged
   - Optional tmate web terminal sessions.
 - **Networking**:
   - `lxcbr0` bridge + DHCP and container IP discovery through `lxc-info`.
-  - Per-instance public SSH ports mapped with dedicated iptables chains (`GPVPS-PREROUTING`, `GPVPS-FORWARD`), rebuilt idempotently from the database.
+  - Per-instance public SSH ports mapped with dedicated iptables chains (`TITANCLOUD-PREROUTING`, `TITANCLOUD-FORWARD`), rebuilt idempotently from the database.
   - Auto-detected public host, bindable port selection, health checks.
   - Bridge/IP forwarding/iptables setup automated by the new `install.sh`.
 - **First-boot provisioning**:
   - Multi-distro package installation (apt, dnf/yum, apk, pacman, zypper, xbps) of OpenSSH and common tools.
-  - Root password and optional SSH public key setup, branded MOTD and `gpcloud-info` helper, optional tmate.
-- **SQLite persistence** (`gpcloud/database.py`) replacing `database.txt`: instances, users/quotas, settings, audit log, backups, WAL mode and thread-safe access.
+  - Root password and optional SSH public key setup, branded MOTD and `titancloud-info` helper, optional tmate.
+- **SQLite persistence** (`titancloud/database.py`) replacing `database.txt`: instances, users/quotas, settings, audit log, backups, WAL mode and thread-safe access.
 - **Services layer** (`DeployService`, `InstanceService`) with validation, quota/overcommit/disk checks, rollback on failure and audit logging.
 - **Modern Discord UX**:
   - Interactive deploy wizard with OS/plan/user menus and custom-spec modal.
@@ -67,7 +87,7 @@ Complete rewrite of the original Docker-based `vps-deploy-bot` into a privileged
 
 ### Changed
 
-- Brand renamed to **GP Cloud**, version `2.0.0`, indigo color palette (`0x6C5CE7`).
+- Brand renamed to **GP Cloud** (rebranded to **Titancloud** in 2.2.0), version `2.0.0`, indigo color palette (`0x6C5CE7`).
 - Legacy command names preserved where sensible: `/manage_vps`, `/list-all`, `/delete-user-container`, `/regen-ssh`.
 - Configuration moved from `config.json` to `.env` (environment variables, optional `python-dotenv`).
 - `setup.py`-free packaging metadata via `pyproject.toml`.

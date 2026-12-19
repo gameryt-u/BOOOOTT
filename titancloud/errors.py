@@ -3,53 +3,53 @@
 from __future__ import annotations
 
 
-class GPCloudError(Exception):
+class TitanCloudError(Exception):
     """Base class for expected, user-facing errors."""
 
 
-class AdminOnly(GPCloudError):
+class AdminOnly(TitanCloudError):
     pass
 
 
-class SuperuserOnly(GPCloudError):
+class SuperuserOnly(TitanCloudError):
     pass
 
 
-class OwnerOnly(GPCloudError):
+class OwnerOnly(TitanCloudError):
     pass
 
 
-class NotFoundError(GPCloudError):
+class NotFoundError(TitanCloudError):
     pass
 
 
-class AmbiguousInstance(GPCloudError):
+class AmbiguousInstance(TitanCloudError):
     def __init__(self, matches: list[str]) -> None:
         self.matches = matches
         super().__init__("Multiple instances match that ID: " + ", ".join(matches))
 
 
-class MaintenanceError(GPCloudError):
+class MaintenanceError(TitanCloudError):
     pass
 
 
-class BlockedError(GPCloudError):
+class BlockedError(TitanCloudError):
     pass
 
 
-class QuotaError(GPCloudError):
+class QuotaError(TitanCloudError):
     pass
 
 
-class ValidationError(GPCloudError):
+class ValidationError(TitanCloudError):
     pass
 
 
-class FeatureDisabled(GPCloudError):
+class FeatureDisabled(TitanCloudError):
     pass
 
 
-class DeployError(GPCloudError):
+class DeployError(TitanCloudError):
     def __init__(self, stage: str, message: str, detail: str = "") -> None:
         self.stage = stage
         self.message = message

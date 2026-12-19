@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GP Cloud — privileged LXC VPS control plane for Discord."""
+"""Titancloud — privileged LXC VPS control plane for Discord."""
 
 from __future__ import annotations
 
@@ -15,41 +15,41 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from gpcloud.audit import AuditLogger
-from gpcloud.checks import RateLimiter
-from gpcloud.config import Settings, load_settings
-from gpcloud.constants import COLOR_ERROR, VERSION
-from gpcloud.database import Database
-from gpcloud.embeds import Embeds
-from gpcloud.errors import (
+from titancloud.audit import AuditLogger
+from titancloud.checks import RateLimiter
+from titancloud.config import Settings, load_settings
+from titancloud.constants import COLOR_ERROR, VERSION
+from titancloud.database import Database
+from titancloud.embeds import Embeds
+from titancloud.errors import (
     AdminOnly,
     AmbiguousInstance,
     BlockedError,
     DeployError,
     FeatureDisabled,
-    GPCloudError,
     MaintenanceError,
     NotFoundError,
     OwnerOnly,
     QuotaError,
     SuperuserOnly,
+    TitanCloudError,
     ValidationError,
 )
-from gpcloud.lxc import LXCManager
-from gpcloud.network import NetworkManager
-from gpcloud.services import DeployService, InstanceService
-from gpcloud.utils import truncate, utcnow
+from titancloud.lxc import LXCManager
+from titancloud.network import NetworkManager
+from titancloud.services import DeployService, InstanceService
+from titancloud.utils import truncate, utcnow
 
-log = logging.getLogger("gpcloud")
+log = logging.getLogger("titancloud")
 
 COG_EXTENSIONS = (
-    "gpcloud.cogs.general",
-    "gpcloud.cogs.user",
-    "gpcloud.cogs.admin",
-    "gpcloud.cogs.tasks",
+    "titancloud.cogs.general",
+    "titancloud.cogs.user",
+    "titancloud.cogs.admin",
+    "titancloud.cogs.tasks",
 )
 
-ERROR_TITLES: dict[type[GPCloudError], str] = {
+ERROR_TITLES: dict[type[TitanCloudError], str] = {
     AdminOnly: "Admins only",
     SuperuserOnly: "Superusers only",
     OwnerOnly: "Not your instance",
@@ -79,7 +79,7 @@ def setup_logging(settings: Settings) -> None:
     try:
         settings.log_dir.mkdir(parents=True, exist_ok=True)
         file_handler = logging.handlers.RotatingFileHandler(
-            settings.log_dir / "gpcloud.log", maxBytes=5 * 1024 * 1024, backupCount=4, encoding="utf-8"
+            settings.log_dir / "titancloud.log", maxBytes=5 * 1024 * 1024, backupCount=4, encoding="utf-8"
         )
         file_handler.setFormatter(formatter)
         root.addHandler(file_handler)
@@ -90,7 +90,7 @@ def setup_logging(settings: Settings) -> None:
     logging.getLogger("discord.gateway").setLevel(logging.WARNING)
 
 
-class GPCloudBot(commands.Bot):
+class TitanCloudBot(commands.Bot):
     def __init__(self, settings: Settings) -> None:
         intents = discord.Intents.default()
         intents.members = True  # needed for role-based admin checks and DM delivery
@@ -282,7 +282,7 @@ class GPCloudBot(commands.Bot):
                 ),
             )
             return
-        if isinstance(original, GPCloudError):
+        if isinstance(original, TitanCloudError):
             title = "Request failed"
             for cls, label in ERROR_TITLES.items():
                 if isinstance(original, cls):
@@ -320,7 +320,7 @@ class GPCloudBot(commands.Bot):
             if self.embeds is not None:
                 embed = self.embeds.info(
                     "Use slash commands",
-                    "> Type `/help` to browse everything GP Cloud can do.\n"
+                    "> Type `/help` to browse everything Titancloud can do.\n"
                     "> Try `/panel` for your personal dashboard or `/deploy` to launch a server.",
                 )
                 try:
@@ -344,7 +344,7 @@ def main() -> int:
         )
         return 2
 
-    bot = GPCloudBot(settings)
+    bot = TitanCloudBot(settings)
 
     async def runner() -> None:
         async with bot:

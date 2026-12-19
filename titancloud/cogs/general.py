@@ -10,7 +10,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from ..checks import ensure_admin, is_admin
-from ..errors import GPCloudError
+from ..errors import TitanCloudError
 from ..services import get_host_stats, maintenance_enabled
 from ..utils import (
     discord_timestamp,
@@ -25,7 +25,7 @@ from ..views.panel import build_panel
 from ._shared import (
     instance_id_ac,
     respond_error,
-    respond_gpcloud_error,
+    respond_titancloud_error,
     send_paginator,
 )
 
@@ -70,7 +70,7 @@ class General(commands.Cog):
         embed.add_field(name="👥 Owners", value=f"**{stats.get('owners', 0)}**", inline=True)
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
-    @app_commands.command(name="about", description="About GP Cloud and this bot.")
+    @app_commands.command(name="about", description="About Titancloud and this bot.")
     async def about_command(self, interaction: discord.Interaction) -> None:
         from ..constants import TAGLINE, VERSION
 
@@ -162,7 +162,7 @@ class General(commands.Cog):
     # ------------------------------------------------------------------
     # Panels
     # ------------------------------------------------------------------
-    @app_commands.command(name="panel", description="Open your personal GP Cloud control panel.")
+    @app_commands.command(name="panel", description="Open your personal Titancloud control panel.")
     async def panel_command(self, interaction: discord.Interaction) -> None:
         await interaction.response.defer(ephemeral=True)
         embed, view = await build_panel(
@@ -191,8 +191,8 @@ class General(commands.Cog):
             instance = bot.instances.resolve(
                 container_id, requester_id=interaction.user.id, is_admin=admin
             )
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Instance not found")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Instance not found")
             return
         await interaction.response.defer(ephemeral=True)
         username = interaction.user.display_name
@@ -220,8 +220,8 @@ class General(commands.Cog):
     async def list_all(self, interaction: discord.Interaction) -> None:
         try:
             ensure_admin(interaction, self.bot.settings)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, self.bot, exc, title="Admins only")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, self.bot, exc, title="Admins only")
             return
         await interaction.response.defer(ephemeral=True)
         await self._send_all_instances(interaction)
@@ -255,8 +255,8 @@ class General(commands.Cog):
         bot = self.bot
         try:
             ensure_admin(interaction, bot.settings)
-        except GPCloudError as exc:
-            await respond_gpcloud_error(interaction, bot, exc, title="Admins only")
+        except TitanCloudError as exc:
+            await respond_titancloud_error(interaction, bot, exc, title="Admins only")
             return
         instances = bot.db.list_instances(owner_id=user.id)
         if not instances:

@@ -1,7 +1,7 @@
 """Async wrapper around the LXC command line tools.
 
 This module deliberately uses argument lists (never a shell on the host) and
-operates only on containers managed by GP Cloud.
+operates only on containers managed by Titancloud.
 """
 
 from __future__ import annotations
@@ -333,7 +333,7 @@ class LXCManager:
     ) -> None:
         """Rewrite the managed parts of an LXC container configuration.
 
-        GP Cloud containers are privileged: any ``lxc.idmap`` entries are
+        Titancloud containers are privileged: any ``lxc.idmap`` entries are
         removed and AppArmor confinement is disabled. Resource limits are
         applied through cgroups (v2 by default, v1 fallback).
         """
@@ -381,7 +381,7 @@ class LXCManager:
         ram_bytes = int(ram_mb) * 1024 * 1024
         block: list[str] = [
             "",
-            "# --- GP Cloud managed settings (changes are overwritten) ---",
+            "# --- Titancloud managed settings (changes are overwritten) ---",
             "# Privileged container profile",
             "lxc.apparmor.profile = unconfined",
             "lxc.cap.drop =",
@@ -413,11 +413,11 @@ class LXCManager:
 
         new_content = "\n".join(kept).rstrip() + "\n" + "\n".join(block) + "\n"
         try:
-            backup = config_path.with_suffix(".config.gpcloud.bak")
+            backup = config_path.with_suffix(".config.titancloud.bak")
             backup.write_text(original, encoding="utf-8")
         except OSError:
             pass
-        tmp = config_path.with_suffix(".config.gpcloud.tmp")
+        tmp = config_path.with_suffix(".config.titancloud.tmp")
         tmp.write_text(new_content, encoding="utf-8")
         os.replace(tmp, config_path)
 
@@ -501,7 +501,7 @@ class LXCManager:
         if comment:
             # lxc-snapshot -c expects a *file* containing the comment, not raw text.
             try:
-                fd, comment_file = tempfile.mkstemp(prefix="gpcloud-snap-", suffix=".txt")
+                fd, comment_file = tempfile.mkstemp(prefix="titancloud-snap-", suffix=".txt")
                 with os.fdopen(fd, "w", encoding="utf-8") as handle:
                     handle.write(comment[:200])
             except OSError:
@@ -645,13 +645,13 @@ class LXCManager:
     async def start_tmate(self, name: str, timeout: float = 45.0) -> tuple[str | None, str]:
         script = (
             "pkill -x tmate >/dev/null 2>&1 || true; "
-            "rm -f /tmp/gpcloud-tmate.log; "
-            "nohup tmate -F >/tmp/gpcloud-tmate.log 2>&1 &"
+            "rm -f /tmp/titancloud-tmate.log; "
+            "nohup tmate -F >/tmp/titancloud-tmate.log 2>&1 &"
         )
         await self.shell(name, script, timeout=15)
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
-            read = await self.read_file(name, "/tmp/gpcloud-tmate.log", timeout=15)
+            read = await self.read_file(name, "/tmp/titancloud-tmate.log", timeout=15)
             text = strip_ansi(read.stdout + "\n" + read.stderr)
             match = re.search(r"ssh session:\s*(ssh\s+\S+)", text)
             if match:

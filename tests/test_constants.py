@@ -1,8 +1,8 @@
-"""Tests for the static catalogs in gpcloud.constants."""
+"""Tests for the static catalogs in titancloud.constants."""
 
 from __future__ import annotations
 
-from gpcloud.constants import (
+from titancloud.constants import (
     MAX_CPU,
     MAX_DISK_GB,
     MAX_RAM_MB,

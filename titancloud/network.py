@@ -16,8 +16,8 @@ from .utils import run_command
 
 log = logging.getLogger(__name__)
 
-NAT_CHAIN = "GPVPS-PREROUTING"
-FORWARD_CHAIN = "GPVPS-FORWARD"
+NAT_CHAIN = "TITANCLOUD-PREROUTING"
+FORWARD_CHAIN = "TITANCLOUD-FORWARD"
 _HOSTNAME_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$")
 
 
@@ -59,7 +59,7 @@ class NetworkManager:
 
     @staticmethod
     def _fetch_url(url: str) -> str:
-        req = urllib.request.Request(url, headers={"User-Agent": "gpcloud/2.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "titancloud/2.2"})
         with urllib.request.urlopen(req, timeout=6) as response:  # noqa: S310 - fixed https URLs
             return response.read(256).decode("utf-8", errors="replace")
 
@@ -207,7 +207,7 @@ class NetworkManager:
                 continue
             instance_id = str(inst.get("id") or "unknown")
             by_id[instance_id] = (ip, inst)
-            comment = f"gpcloud-{instance_id}"
+            comment = f"titancloud-{instance_id}"
             nat_rules.append(
                 (
                     "-A", NAT_CHAIN, "-p", "tcp", "--dport", str(port_int),
@@ -240,7 +240,7 @@ class NetworkManager:
                 continue
             if public_port == int(inst.get("ssh_port") or 0):
                 continue
-            comment = f"gpcloud-fwd-{fwd.get('id', 'x')}"
+            comment = f"titancloud-fwd-{fwd.get('id', 'x')}"
             nat_rules.append(
                 (
                     "-A", NAT_CHAIN, "-p", protocol, "--dport", str(public_port),
@@ -263,7 +263,7 @@ class NetworkManager:
         instances: list[dict[str, Any]],
         forwards: list[dict[str, Any]] | None = None,
     ) -> tuple[bool, str]:
-        """Rebuild the GP Cloud NAT/FORWARD chains from the database state.
+        """Rebuild the Titancloud NAT/FORWARD chains from the database state.
 
         All rules live in dedicated chains, so host firewall rules are never
         touched. Rebuilding from scratch makes IP changes and restarts safe.
